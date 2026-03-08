@@ -25,6 +25,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/params/types/ctypes"
 	"github.com/ethereum/go-ethereum/params/vars"
+	"github.com/ethereum/go-ethereum/rlp"
 	"github.com/ethereum/go-ethereum/trie"
 )
 
@@ -55,6 +56,18 @@ func (v *BlockValidator) ValidateBody(block *types.Block) error {
 	// Check whether the block is already imported.
 	if v.bc.HasBlockAndState(block.Hash(), block.NumberU64()) {
 		return ErrKnownBlock
+	}
+
+	// EIP-7934: RLP Execution Block Size Limit (10 MiB)
+	if v.config.IsEnabled(v.config.GetEIP7934Transition, block.Number()) {
+		blockRLP, err := rlp.EncodeToBytes(block)
+		if err != nil {
+			return fmt.Errorf("failed to RLP-encode block: %w", err)
+		}
+		const maxRLPBlockSize = 10_485_760 // 10 MiB
+		if len(blockRLP) > maxRLPBlockSize {
+			return fmt.Errorf("block RLP size %d exceeds EIP-7934 limit of %d bytes", len(blockRLP), maxRLPBlockSize)
+		}
 	}
 
 	// Header validity is known at this point. Here we verify that uncles, transactions

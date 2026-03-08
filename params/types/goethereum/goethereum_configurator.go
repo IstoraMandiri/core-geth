@@ -709,6 +709,16 @@ func (c *ChainConfig) SetEIP4788TransitionTime(n *uint64) error {
 	return nil
 }
 
+// ECIP-1121
+func (c *ChainConfig) GetEIP2935Transition() *uint64 { return nil }
+func (c *ChainConfig) SetEIP2935Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+func (c *ChainConfig) GetEIP7910Transition() *uint64 { return nil }
+func (c *ChainConfig) SetEIP7910Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
 // Cancun by block number
 func (c *ChainConfig) GetEIP4844Transition() *uint64 {
 	return nil
@@ -758,6 +768,36 @@ func (c *ChainConfig) SetEIP4788Transition(n *uint64) error {
 	return ctypes.ErrUnsupportedConfigNoop
 }
 
+// ECIP-1121: EIP-7883 MODEXP Gas Cost Increase
+func (c *ChainConfig) GetEIP7883Transition() *uint64 {
+	return nil
+}
+
+func (c *ChainConfig) SetEIP7883Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
+// ECIP-1121: EIP-7825 Transaction Gas Limit Cap
+func (c *ChainConfig) GetEIP7825Transition() *uint64 {
+	return nil
+}
+
+func (c *ChainConfig) SetEIP7825Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
+// EIP-7623: Increase calldata cost
+func (c *ChainConfig) GetEIP7623Transition() *uint64 { return nil }
+func (c *ChainConfig) SetEIP7623Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
+// EIP-7934: RLP Execution Block Size Limit
+func (c *ChainConfig) GetEIP7934Transition() *uint64 { return nil }
+func (c *ChainConfig) SetEIP7934Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
 func (c *ChainConfig) GetMergeVirtualTransition() *uint64 {
 	return bigNewU64(c.MergeNetsplitBlock)
 }
@@ -782,6 +822,24 @@ func (c *ChainConfig) GetVerkleTransition() *uint64 {
 }
 
 func (c *ChainConfig) SetVerkleTransition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
+// EIP7702: Set EOA account code
+func (c *ChainConfig) GetEIP7702Transition() *uint64 {
+	return nil
+}
+
+func (c *ChainConfig) SetEIP7702Transition(n *uint64) error {
+	return ctypes.ErrUnsupportedConfigNoop
+}
+
+// EIP7951: secp256r1 precompile
+func (c *ChainConfig) GetEIP7951Transition() *uint64 {
+	return nil
+}
+
+func (c *ChainConfig) SetEIP7951Transition(n *uint64) error {
 	return ctypes.ErrUnsupportedConfigNoop
 }
 

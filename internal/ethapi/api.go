@@ -45,6 +45,7 @@ import (
 	"github.com/ethereum/go-ethereum/eth/tracers/logger"
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/p2p"
+	"github.com/ethereum/go-ethereum/params/confp"
 	"github.com/ethereum/go-ethereum/params/types/ctypes"
 	"github.com/ethereum/go-ethereum/params/vars"
 	"github.com/ethereum/go-ethereum/rlp"
@@ -638,6 +639,31 @@ func NewBlockChainAPI(b Backend) *BlockChainAPI {
 // in CL clients.
 func (api *BlockChainAPI) ChainId() *hexutil.Big {
 	return (*hexutil.Big)(api.b.ChainConfig().GetChainID())
+}
+
+// Config returns the chain configuration (EIP-7910).
+// It exposes the chain ID, network ID, and fork transition block numbers.
+func (api *BlockChainAPI) Config() map[string]interface{} {
+	config := api.b.ChainConfig()
+	result := make(map[string]interface{})
+
+	if chainID := config.GetChainID(); chainID != nil {
+		result["chainId"] = (*hexutil.Big)(chainID)
+	}
+	if networkID := config.GetNetworkID(); networkID != nil {
+		result["networkId"] = hexutil.Uint64(*networkID)
+	}
+
+	forks := make(map[string]interface{})
+	transitions, names := confp.Transitions(config)
+	for i, tr := range transitions {
+		if v := tr(); v != nil {
+			forks[names[i]] = hexutil.Uint64(*v)
+		}
+	}
+	result["forks"] = forks
+
+	return result
 }
 
 // BlockNumber returns the block number of the chain head.

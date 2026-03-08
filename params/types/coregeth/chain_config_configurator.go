@@ -687,6 +687,27 @@ func (c *CoreGethChainConfig) SetEIP4788TransitionTime(n *uint64) error {
 	return nil
 }
 
+// ECIP-1121
+// GetEIP2935Transition EIP2935: Save historical block hashes in state
+func (c *CoreGethChainConfig) GetEIP2935Transition() *uint64 {
+	return bigNewU64(c.EIP2935FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP2935Transition(n *uint64) error {
+	c.EIP2935FBlock = setBig(c.EIP2935FBlock, n)
+	return nil
+}
+
+// GetEIP7910Transition EIP7910: eth_config JSON-RPC method
+func (c *CoreGethChainConfig) GetEIP7910Transition() *uint64 {
+	return bigNewU64(c.EIP7910FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7910Transition(n *uint64) error {
+	c.EIP7910FBlock = setBig(c.EIP7910FBlock, n)
+	return nil
+}
+
 // Cancun by block
 // GetEIP4844Transition EIP4844: Shard Blob Transactions
 func (c *CoreGethChainConfig) GetEIP4844Transition() *uint64 {
@@ -748,6 +769,46 @@ func (c *CoreGethChainConfig) SetEIP4788Transition(n *uint64) error {
 	return nil
 }
 
+// GetEIP7623Transition EIP-7623: Increase calldata cost
+func (c *CoreGethChainConfig) GetEIP7623Transition() *uint64 {
+	return bigNewU64(c.EIP7623FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7623Transition(n *uint64) error {
+	c.EIP7623FBlock = setBig(c.EIP7623FBlock, n)
+	return nil
+}
+
+// GetEIP7934Transition EIP-7934: RLP Execution Block Size Limit
+func (c *CoreGethChainConfig) GetEIP7934Transition() *uint64 {
+	return bigNewU64(c.EIP7934FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7934Transition(n *uint64) error {
+	c.EIP7934FBlock = setBig(c.EIP7934FBlock, n)
+	return nil
+}
+
+// ECIP-1121: EIP-7883 MODEXP Gas Cost Increase
+func (c *CoreGethChainConfig) GetEIP7883Transition() *uint64 {
+	return bigNewU64(c.EIP7883FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7883Transition(n *uint64) error {
+	c.EIP7883FBlock = setBig(c.EIP7883FBlock, n)
+	return nil
+}
+
+// ECIP-1121: EIP-7825 Transaction Gas Limit Cap
+func (c *CoreGethChainConfig) GetEIP7825Transition() *uint64 {
+	return bigNewU64(c.EIP7825FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7825Transition(n *uint64) error {
+	c.EIP7825FBlock = setBig(c.EIP7825FBlock, n)
+	return nil
+}
+
 func (c *CoreGethChainConfig) GetMergeVirtualTransition() *uint64 {
 	return bigNewU64(c.MergeNetsplitVBlock)
 }
@@ -773,6 +834,26 @@ func (c *CoreGethChainConfig) GetVerkleTransition() *uint64 {
 
 func (c *CoreGethChainConfig) SetVerkleTransition(n *uint64) error {
 	c.VerkleFBlock = setBig(c.VerkleFBlock, n)
+	return nil
+}
+
+// EIP7702: Set EOA account code
+func (c *CoreGethChainConfig) GetEIP7702Transition() *uint64 {
+	return bigNewU64(c.EIP7702FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7702Transition(n *uint64) error {
+	c.EIP7702FBlock = setBig(c.EIP7702FBlock, n)
+	return nil
+}
+
+// EIP7951: secp256r1 precompile
+func (c *CoreGethChainConfig) GetEIP7951Transition() *uint64 {
+	return bigNewU64(c.EIP7951FBlock)
+}
+
+func (c *CoreGethChainConfig) SetEIP7951Transition(n *uint64) error {
+	c.EIP7951FBlock = setBig(c.EIP7951FBlock, n)
 	return nil
 }
 

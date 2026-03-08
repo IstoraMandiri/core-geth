@@ -241,6 +241,10 @@ type CoreGethChainConfig struct {
 	EIP6780FTime *uint64 `json:"eip6780FTime,omitempty"` // EIP-6780: SELFDESTRUCT only in same transaction https://eips.ethereum.org/EIPS/eip-6780
 	EIP4788FTime *uint64 `json:"eip4788FTime,omitempty"` // EIP-4788: Beacon block root in the EVM https://eips.ethereum.org/EIPS/eip-4788
 
+	// ECIP-1121
+	EIP2935FBlock *big.Int `json:"eip2935FBlock,omitempty"` // EIP-2935: Save historical block hashes in state https://eips.ethereum.org/EIPS/eip-2935
+	EIP7910FBlock *big.Int `json:"eip7910FBlock,omitempty"` // EIP-7910: eth_config JSON-RPC method https://eips.ethereum.org/EIPS/eip-7910
+
 	// Cancun with block activations
 	EIP4844FBlock *big.Int `json:"eip4844FBlock,omitempty"` // EIP-4844: Shard Blob Transactions https://eips.ethereum.org/EIPS/eip-4844
 	EIP7516FBlock *big.Int `json:"eip7516FBlock,omitempty"` // EIP-7516: Blob Base Fee Opcode https://eips.ethereum.org/EIPS/eip-7516
@@ -249,9 +253,19 @@ type CoreGethChainConfig struct {
 	EIP6780FBlock *big.Int `json:"eip6780FBlock,omitempty"` // EIP-6780: SELFDESTRUCT only in same transaction https://eips.ethereum.org/EIPS/eip-6780
 	EIP4788FBlock *big.Int `json:"eip4788FBlock,omitempty"` // EIP-4788: Beacon block root in the EVM https://eips.ethereum.org/EIPS/eip-4788
 
+	// ECIP-1121
+	EIP7883FBlock *big.Int `json:"eip7883FBlock,omitempty"` // EIP-7883: MODEXP Gas Cost Increase
+	EIP7825FBlock *big.Int `json:"eip7825FBlock,omitempty"` // EIP-7825: Transaction Gas Limit Cap
+	EIP7623FBlock *big.Int `json:"eip7623FBlock,omitempty"` // EIP-7623: Increase calldata cost https://eips.ethereum.org/EIPS/eip-7623
+	EIP7934FBlock *big.Int `json:"eip7934FBlock,omitempty"` // EIP-7934: RLP Execution Block Size Limit https://eips.ethereum.org/EIPS/eip-7934
+
 	// Verkle Trie
 	VerkleFTime  *uint64  `json:"verkleFTime,omitempty"`
 	VerkleFBlock *big.Int `json:"verkleFBlock,omitempty"`
+
+	// ECIP-1121
+	EIP7702FBlock *big.Int `json:"eip7702FBlock,omitempty"` // EIP-7702: Set EOA account code https://eips.ethereum.org/EIPS/eip-7702
+	EIP7951FBlock *big.Int `json:"eip7951FBlock,omitempty"` // EIP-7951: secp256r1 precompile https://eips.ethereum.org/EIPS/eip-7951
 
 	MergeNetsplitVBlock *big.Int `json:"mergeNetsplitVBlock,omitempty"` // Virtual fork after The Merge to use as a network splitter
 

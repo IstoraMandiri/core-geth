@@ -67,7 +67,7 @@ func (result *ExecutionResult) Revert() []byte {
 }
 
 // IntrinsicGas computes the 'intrinsic gas' for a message with the given data.
-func IntrinsicGas(data []byte, accessList types.AccessList, isContractCreation bool, isEIP2, isEIP2028 bool, isEIP3860 bool) (uint64, error) {
+func IntrinsicGas(data []byte, accessList types.AccessList, isContractCreation bool, isEIP2, isEIP2028 bool, isEIP3860 bool, isEIP7623 ...bool) (uint64, error) {
 	// Set the starting gas for the raw transaction
 	var gas uint64
 	if isContractCreation && isEIP2 {
@@ -77,9 +77,9 @@ func IntrinsicGas(data []byte, accessList types.AccessList, isContractCreation b
 	}
 	dataLen := uint64(len(data))
 	// Bump the required gas by the amount of transactional data
+	var nz uint64
 	if dataLen > 0 {
 		// Zero and non-zero bytes are priced differently
-		var nz uint64
 		for _, byt := range data {
 			if byt != 0 {
 				nz++
@@ -113,6 +113,20 @@ func IntrinsicGas(data []byte, accessList types.AccessList, isContractCreation b
 		gas += uint64(len(accessList)) * vars.TxAccessListAddressGas
 		gas += uint64(accessList.StorageKeys()) * vars.TxAccessListStorageKeyGas
 	}
+
+	// EIP-7623: Increase calldata cost
+	// Apply a floor on intrinsic gas based on calldata tokens.
+	// tokens = nonzero_bytes * 4 + zero_bytes
+	// floor = 21000 + tokens * TOTAL_COST_FLOOR_PER_TOKEN (10)
+	if len(isEIP7623) > 0 && isEIP7623[0] {
+		z := dataLen - nz
+		tokens := nz*4 + z
+		floorGas := vars.TxGas + tokens*10 // TOTAL_COST_FLOOR_PER_TOKEN = 10
+		if floorGas > gas {
+			gas = floorGas
+		}
+	}
+
 	return gas, nil
 }
 
@@ -294,6 +308,12 @@ func (st *StateTransition) preCheck() error {
 				msg.From.Hex(), codeHash)
 		}
 	}
+	// EIP-7825: Enforce transaction gas limit cap of 2^24
+	if st.evm.ChainConfig().IsEnabled(st.evm.ChainConfig().GetEIP7825Transition, st.evm.Context.BlockNumber) {
+		if msg.GasLimit > 16_777_216 {
+			return fmt.Errorf("%w: gas limit %d exceeds protocol cap %d", ErrGasLimitExceeded, msg.GasLimit, 16_777_216)
+		}
+	}
 	// Make sure that transaction gasFeeCap is greater than the baseFee (post london)
 	if st.evm.ChainConfig().IsEnabled(st.evm.ChainConfig().GetEIP1559Transition, st.evm.Context.BlockNumber) {
 		// Skip the checks if gas fields are zero and baseFee was explicitly disabled (eth_call)
@@ -420,10 +440,13 @@ func (st *StateTransition) TransitionDb() (*ExecutionResult, error) {
 		// EIP-3651: Warm coinbase
 		eip3651f = st.evm.ChainConfig().IsEnabledByTime(st.evm.ChainConfig().GetEIP3651TransitionTime, &st.evm.Context.Time) ||
 			st.evm.ChainConfig().IsEnabled(st.evm.ChainConfig().GetEIP3651Transition, st.evm.Context.BlockNumber)
+
+		// EIP-7623: Increase calldata cost
+		eip7623f = st.evm.ChainConfig().IsEnabled(st.evm.ChainConfig().GetEIP7623Transition, st.evm.Context.BlockNumber)
 	)
 
 	// Check clauses 4-5, subtract intrinsic gas if everything is correct
-	gas, err := IntrinsicGas(msg.Data, msg.AccessList, contractCreation, eip2f, eip2028f, eip3860f)
+	gas, err := IntrinsicGas(msg.Data, msg.AccessList, contractCreation, eip2f, eip2028f, eip3860f, eip7623f)
 	if err != nil {
 		return nil, err
 	}

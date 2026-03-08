@@ -92,6 +92,15 @@ var (
 		EIP1153FBlock: big.NewInt(10_500_000), // Transient storage (TSTORE/TLOAD)
 		EIP5656FBlock: big.NewInt(10_500_000), // MCOPY instruction
 		EIP6780FBlock: big.NewInt(10_500_000), // SELFDESTRUCT only in same transaction
+		EIP2537FBlock: big.NewInt(10_500_000), // BLS12-381 precompiles
+		EIP7883FBlock: big.NewInt(10_500_000), // MODEXP gas cost increase
+		EIP7825FBlock: big.NewInt(10_500_000), // Transaction gas limit cap
+		EIP7623FBlock: big.NewInt(10_500_000), // Increase calldata cost
+		EIP7934FBlock: big.NewInt(10_500_000), // RLP block size limit
+		EIP2935FBlock: big.NewInt(10_500_000), // Historical block hashes in state
+		EIP7910FBlock: big.NewInt(10_500_000), // eth_config RPC method
+		EIP7702FBlock: big.NewInt(10_500_000), // Set EOA account code
+		EIP7951FBlock: big.NewInt(10_500_000), // secp256r1 precompile
 
 		DisposalBlock:            big.NewInt(0),
 		ECIP1017FBlock:           big.NewInt(0),

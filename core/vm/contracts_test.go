@@ -492,3 +492,37 @@ func BenchmarkPrecompiledBLS12381G2MultiExpWorstCase(b *testing.B) {
 	}
 	benchmarkPrecompiled("0f", testcase, b)
 }
+
+// TestModExpEIP7883MinGas verifies that EIP-7883 increases the minimum MODEXP
+// gas cost from 200 to 1000.
+func TestModExpEIP7883MinGas(t *testing.T) {
+	// A small modexp input that would normally cost the minimum 200 gas.
+	// base=1, exp=1, mod=1 -> very cheap
+	input := make([]byte, 96+3) // 32+32+32 lengths + 1+1+1 data
+	// baseLen = 1
+	input[31] = 1
+	// expLen = 1
+	input[63] = 1
+	// modLen = 1
+	input[95] = 1
+	// base = 1
+	input[96] = 1
+	// exp = 1
+	input[97] = 1
+	// mod = 2
+	input[98] = 2
+
+	// Without EIP-7883 (but with EIP-2565), minimum gas should be 200
+	preEIP7883 := &bigModExp{eip2565: true, eip7883: false}
+	gasWithout := preEIP7883.RequiredGas(input)
+	if gasWithout != 200 {
+		t.Fatalf("pre-EIP-7883 minimum gas should be 200, got %d", gasWithout)
+	}
+
+	// With EIP-7883, minimum gas should be 1000
+	postEIP7883 := &bigModExp{eip2565: true, eip7883: true}
+	gasWith := postEIP7883.RequiredGas(input)
+	if gasWith != 1000 {
+		t.Fatalf("post-EIP-7883 minimum gas should be 1000, got %d", gasWith)
+	}
+}

@@ -108,6 +108,15 @@ var (
 		EIP1153FBlock: big.NewInt(21_000_000), // Transient storage (TSTORE/TLOAD)
 		EIP5656FBlock: big.NewInt(21_000_000), // MCOPY instruction
 		EIP6780FBlock: big.NewInt(21_000_000), // SELFDESTRUCT only in same transaction
+		EIP2537FBlock: big.NewInt(21_000_000), // BLS12-381 precompiles
+		EIP7883FBlock: big.NewInt(21_000_000), // MODEXP gas cost increase
+		EIP7825FBlock: big.NewInt(21_000_000), // Transaction gas limit cap
+		EIP7623FBlock: big.NewInt(21_000_000), // Increase calldata cost
+		EIP7934FBlock: big.NewInt(21_000_000), // RLP block size limit
+		EIP2935FBlock: big.NewInt(21_000_000), // Historical block hashes in state
+		EIP7910FBlock: big.NewInt(21_000_000), // eth_config RPC method
+		EIP7702FBlock: big.NewInt(21_000_000), // Set EOA account code
+		EIP7951FBlock: big.NewInt(21_000_000), // secp256r1 precompile
 
 		RequireBlockHashes: map[uint64]common.Hash{
 			1920000: common.HexToHash("0x94365e3a8c0b35089c1d1195081fe7489b528a84b22199c916180db8b28ade7f"),

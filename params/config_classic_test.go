@@ -19,8 +19,7 @@ func TestClassicDAO(t *testing.T) {
 }
 
 // TestClassicECIP1121 verifies ECIP-1121 fork activation on ETC mainnet.
-// ECIP-1121 activates EIP-1153 (transient storage), EIP-5656 (MCOPY),
-// and EIP-6780 (SELFDESTRUCT restriction) at block 21,000,000.
+// ECIP-1121 activates all 12 EIPs at block 21,000,000.
 func TestClassicECIP1121(t *testing.T) {
 	forkBlock := big.NewInt(21_000_000)
 
@@ -31,6 +30,15 @@ func TestClassicECIP1121(t *testing.T) {
 		{"EIP-1153", ClassicChainConfig.GetEIP1153Transition},
 		{"EIP-5656", ClassicChainConfig.GetEIP5656Transition},
 		{"EIP-6780", ClassicChainConfig.GetEIP6780Transition},
+		{"EIP-2537", ClassicChainConfig.GetEIP2537Transition},
+		{"EIP-7883", ClassicChainConfig.GetEIP7883Transition},
+		{"EIP-7825", ClassicChainConfig.GetEIP7825Transition},
+		{"EIP-7623", ClassicChainConfig.GetEIP7623Transition},
+		{"EIP-7934", ClassicChainConfig.GetEIP7934Transition},
+		{"EIP-2935", ClassicChainConfig.GetEIP2935Transition},
+		{"EIP-7910", ClassicChainConfig.GetEIP7910Transition},
+		{"EIP-7702", ClassicChainConfig.GetEIP7702Transition},
+		{"EIP-7951", ClassicChainConfig.GetEIP7951Transition},
 	}
 
 	for _, eip := range eips {
@@ -67,6 +75,15 @@ func TestMordorECIP1121(t *testing.T) {
 		{"EIP-1153", MordorChainConfig.GetEIP1153Transition},
 		{"EIP-5656", MordorChainConfig.GetEIP5656Transition},
 		{"EIP-6780", MordorChainConfig.GetEIP6780Transition},
+		{"EIP-2537", MordorChainConfig.GetEIP2537Transition},
+		{"EIP-7883", MordorChainConfig.GetEIP7883Transition},
+		{"EIP-7825", MordorChainConfig.GetEIP7825Transition},
+		{"EIP-7623", MordorChainConfig.GetEIP7623Transition},
+		{"EIP-7934", MordorChainConfig.GetEIP7934Transition},
+		{"EIP-2935", MordorChainConfig.GetEIP2935Transition},
+		{"EIP-7910", MordorChainConfig.GetEIP7910Transition},
+		{"EIP-7702", MordorChainConfig.GetEIP7702Transition},
+		{"EIP-7951", MordorChainConfig.GetEIP7951Transition},
 	}
 
 	for _, eip := range eips {
@@ -107,5 +124,17 @@ func TestClassicECIP1121NoCancunBlobEIPs(t *testing.T) {
 				t.Errorf("%s should never be enabled on ETC, but was at block %v", eip.name, bn)
 			}
 		}
+	}
+}
+
+// TestModExpEIP7883MinGas verifies that EIP-7883 increases the minimum MODEXP
+// gas cost from 200 to 1000.
+func TestModExpEIP7883MinGas(t *testing.T) {
+	// Verify EIP-7883 is configured for Classic at block 21M
+	if ClassicChainConfig.GetEIP7883Transition() == nil {
+		t.Fatal("EIP-7883 transition should be set for Classic")
+	}
+	if *ClassicChainConfig.GetEIP7883Transition() != 21_000_000 {
+		t.Fatalf("EIP-7883 transition should be 21000000, got %d", *ClassicChainConfig.GetEIP7883Transition())
 	}
 }

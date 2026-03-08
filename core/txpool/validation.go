@@ -84,6 +84,10 @@ func ValidateTransaction(tx *types.Transaction, head *types.Header, signer types
 	if tx.Value().Sign() < 0 {
 		return ErrNegativeValue
 	}
+	// EIP-7825: Enforce transaction gas limit cap of 2^24
+	if opts.Config.IsEnabled(opts.Config.GetEIP7825Transition, head.Number) && tx.Gas() > 16_777_216 {
+		return fmt.Errorf("%w: tx gas %v, cap %v", ErrTxGasLimitExceeded, tx.Gas(), 16_777_216)
+	}
 	// Ensure the transaction doesn't exceed the current block limit gas
 	if head.GasLimit < tx.Gas() {
 		return ErrGasLimit

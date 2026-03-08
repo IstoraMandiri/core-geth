@@ -60,4 +60,8 @@ var (
 	// input transaction of non-blob type when a blob transaction from this sender
 	// remains pending (and vice-versa).
 	ErrAlreadyReserved = errors.New("address already reserved")
+
+	// ErrTxGasLimitExceeded is returned if a transaction's gas limit exceeds
+	// the protocol-enforced maximum (EIP-7825: 2^24 = 16,777,216).
+	ErrTxGasLimitExceeded = errors.New("transaction gas limit exceeds protocol cap")
 )

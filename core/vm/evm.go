@@ -40,6 +40,18 @@ type (
 	GetHashFunc func(uint64) common.Hash
 )
 
+// DelegationPrefix is the EIP-7702 delegation designator prefix: 0xef0100.
+var DelegationPrefix = []byte{0xef, 0x01, 0x00}
+
+// HasDelegation checks if code has the EIP-7702 delegation prefix.
+// If so, it returns the delegated address.
+func HasDelegation(code []byte) (common.Address, bool) {
+	if len(code) == 23 && code[0] == 0xef && code[1] == 0x01 && code[2] == 0x00 {
+		return common.BytesToAddress(code[3:23]), true
+	}
+	return common.Address{}, false
+}
+
 // ActivePrecompiles returns the addresses of the precompiles enabled with the current configuration.
 func (evm *EVM) ActivePrecompiles() []common.Address {
 	p := PrecompiledContractsForConfig(evm.chainConfig, evm.Context.BlockNumber, &evm.Context.Time)
@@ -265,6 +277,14 @@ func (evm *EVM) Call(caller ContractRef, addr common.Address, input []byte, gas 
 		// Initialise a new contract and set the code that is to be used by the EVM.
 		// The contract is a scoped environment for this execution context only.
 		code := evm.StateDB.GetCode(addr)
+
+		// EIP-7702: resolve delegation designator
+		if evm.chainConfig.IsEnabled(evm.chainConfig.GetEIP7702Transition, evm.Context.BlockNumber) {
+			if delegatedAddr, ok := HasDelegation(code); ok {
+				code = evm.StateDB.GetCode(delegatedAddr)
+			}
+		}
+
 		if len(code) == 0 {
 			ret, err = nil, nil // gas is unchanged
 		} else {

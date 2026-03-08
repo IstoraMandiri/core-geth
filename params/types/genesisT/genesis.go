@@ -204,6 +204,23 @@ func (g *Genesis) SetEIP4788TransitionTime(n *uint64) error {
 	return g.Config.SetEIP4788TransitionTime(n)
 }
 
+// ECIP-1121
+func (g *Genesis) GetEIP2935Transition() *uint64 {
+	return g.Config.GetEIP2935Transition()
+}
+
+func (g *Genesis) SetEIP2935Transition(n *uint64) error {
+	return g.Config.SetEIP2935Transition(n)
+}
+
+func (g *Genesis) GetEIP7910Transition() *uint64 {
+	return g.Config.GetEIP7910Transition()
+}
+
+func (g *Genesis) SetEIP7910Transition(n *uint64) error {
+	return g.Config.SetEIP7910Transition(n)
+}
+
 // Cancun by block number
 func (g *Genesis) GetEIP4844Transition() *uint64 {
 	return g.Config.GetEIP4844Transition()
@@ -253,6 +270,41 @@ func (g *Genesis) SetEIP4788Transition(n *uint64) error {
 	return g.Config.SetEIP4788Transition(n)
 }
 
+// ECIP-1121: EIP-7883 MODEXP Gas Cost Increase
+func (g *Genesis) GetEIP7883Transition() *uint64 {
+	return g.Config.GetEIP7883Transition()
+}
+
+func (g *Genesis) SetEIP7883Transition(n *uint64) error {
+	return g.Config.SetEIP7883Transition(n)
+}
+
+// ECIP-1121: EIP-7825 Transaction Gas Limit Cap
+func (g *Genesis) GetEIP7825Transition() *uint64 {
+	return g.Config.GetEIP7825Transition()
+}
+
+func (g *Genesis) SetEIP7825Transition(n *uint64) error {
+	return g.Config.SetEIP7825Transition(n)
+}
+
+// ECIP-1121
+func (g *Genesis) GetEIP7623Transition() *uint64 {
+	return g.Config.GetEIP7623Transition()
+}
+
+func (g *Genesis) SetEIP7623Transition(n *uint64) error {
+	return g.Config.SetEIP7623Transition(n)
+}
+
+func (g *Genesis) GetEIP7934Transition() *uint64 {
+	return g.Config.GetEIP7934Transition()
+}
+
+func (g *Genesis) SetEIP7934Transition(n *uint64) error {
+	return g.Config.SetEIP7934Transition(n)
+}
+
 // Verkle Trie
 func (g *Genesis) GetVerkleTransitionTime() *uint64 {
 	return g.Config.GetVerkleTransitionTime()
@@ -268,6 +320,24 @@ func (g *Genesis) GetVerkleTransition() *uint64 {
 
 func (g *Genesis) SetVerkleTransition(n *uint64) error {
 	return g.Config.SetVerkleTransition(n)
+}
+
+// EIP7702: Set EOA account code
+func (g *Genesis) GetEIP7702Transition() *uint64 {
+	return g.Config.GetEIP7702Transition()
+}
+
+func (g *Genesis) SetEIP7702Transition(n *uint64) error {
+	return g.Config.SetEIP7702Transition(n)
+}
+
+// EIP7951: secp256r1 precompile
+func (g *Genesis) GetEIP7951Transition() *uint64 {
+	return g.Config.GetEIP7951Transition()
+}
+
+func (g *Genesis) SetEIP7951Transition(n *uint64) error {
+	return g.Config.SetEIP7951Transition(n)
 }
 
 func (g *Genesis) IsVerkle() bool {

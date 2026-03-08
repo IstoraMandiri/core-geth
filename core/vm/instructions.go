@@ -431,6 +431,12 @@ func opGasprice(pc *uint64, interpreter *EVMInterpreter, scope *ScopeContext) ([
 	return nil, nil
 }
 
+// eip2935BlockHashHistoryAddress is the system contract address for EIP-2935 historical block hashes.
+var eip2935BlockHashHistoryAddress = common.HexToAddress("0x0000000000000000000000000000000000000935")
+
+// eip2935HistoryServeWindow is the number of block hashes stored by EIP-2935.
+const eip2935HistoryServeWindow = 8191
+
 func opBlockhash(pc *uint64, interpreter *EVMInterpreter, scope *ScopeContext) ([]byte, error) {
 	num := scope.Stack.peek()
 	num64, overflow := num.Uint64WithOverflow()
@@ -447,6 +453,25 @@ func opBlockhash(pc *uint64, interpreter *EVMInterpreter, scope *ScopeContext) (
 	}
 	if num64 >= lower && num64 < upper {
 		num.SetBytes(interpreter.evm.Context.GetHash(num64).Bytes())
+	} else if interpreter.evm.ChainConfig().IsEnabled(interpreter.evm.chainConfig.GetEIP2935Transition, interpreter.evm.Context.BlockNumber) {
+		// EIP-2935: For blocks beyond the 256 window but within the 8191 window,
+		// read the block hash from the system contract storage.
+		var eip2935Lower uint64
+		if upper <= eip2935HistoryServeWindow {
+			eip2935Lower = 0
+		} else {
+			eip2935Lower = upper - eip2935HistoryServeWindow
+		}
+		if num64 >= eip2935Lower && num64 < upper {
+			slot := num64 % eip2935HistoryServeWindow
+			hash := interpreter.evm.StateDB.GetState(
+				eip2935BlockHashHistoryAddress,
+				common.BigToHash(new(uint256.Int).SetUint64(slot).ToBig()),
+			)
+			num.SetBytes(hash.Bytes())
+		} else {
+			num.Clear()
+		}
 	} else {
 		num.Clear()
 	}

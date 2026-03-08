@@ -82,6 +82,10 @@ func (p *StateProcessor) Process(block *types.Block, statedb *state.StateDB, cfg
 	if beaconRoot := block.BeaconRoot(); beaconRoot != nil {
 		ProcessBeaconBlockRoot(*beaconRoot, vmenv, statedb)
 	}
+	// EIP-2935: Store parent block hash in system contract
+	if p.config.IsEnabled(p.config.GetEIP2935Transition, blockNumber) && block.NumberU64() > 0 {
+		ProcessBlockHashHistory(block.NumberU64()-1, block.ParentHash(), statedb)
+	}
 	// Iterate over and process the individual transactions
 	for i, tx := range block.Transactions() {
 		msg, err := TransactionToMessage(tx, signer, header.BaseFee)
@@ -177,6 +181,24 @@ func ApplyTransaction(config ctypes.ChainConfigurator, bc ChainContext, author *
 	txContext := NewEVMTxContext(msg)
 	vmenv := vm.NewEVM(blockContext, txContext, statedb, config, cfg)
 	return applyTransaction(msg, config, gp, statedb, header.Number, header.Hash(), tx, usedGas, vmenv)
+}
+
+// EIP2935BlockHashHistoryAddress is the address of the system contract that stores historical block hashes.
+var EIP2935BlockHashHistoryAddress = common.HexToAddress("0x0000000000000000000000000000000000000935")
+
+// EIP2935HistoryServeWindow is the number of block hashes the system contract stores.
+const EIP2935HistoryServeWindow = 8191
+
+// ProcessBlockHashHistory stores the parent block hash in the EIP-2935 system contract.
+// At the start of processing any block where EIP-2935 is active, the parent hash
+// is stored at slot (parentBlockNumber % 8191) in the system contract.
+func ProcessBlockHashHistory(parentNumber uint64, parentHash common.Hash, statedb *state.StateDB) {
+	slot := parentNumber % EIP2935HistoryServeWindow
+	statedb.SetState(
+		EIP2935BlockHashHistoryAddress,
+		common.BigToHash(new(big.Int).SetUint64(slot)),
+		parentHash,
+	)
 }
 
 // ProcessBeaconBlockRoot applies the EIP-4788 system call to the beacon block root

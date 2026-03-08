@@ -546,6 +546,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		EIP1283FBlock:   big.NewInt(0),
 		PetersburgBlock: big.NewInt(0),
 		// Istanbul eq, aka Phoenix
+		// ECIP-1088
 		EIP152FBlock:  big.NewInt(0),
 		EIP1108FBlock: big.NewInt(0),
 		EIP1344FBlock: big.NewInt(0),
@@ -553,31 +554,40 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		EIP2028FBlock: big.NewInt(0),
 		EIP2200FBlock: big.NewInt(0), // RePetersburg (=~ re-1283)
 
-		// Berlin eq, aka Magneto
+		// Berlin
 		EIP2565FBlock: big.NewInt(0),
 		EIP2929FBlock: big.NewInt(0),
 		EIP2718FBlock: big.NewInt(0),
 		EIP2930FBlock: big.NewInt(0),
 
-		// London (partially), aka Mystique
+		// London (partially)
 		EIP3529FBlock: big.NewInt(0),
 		EIP3541FBlock: big.NewInt(0),
 		EIP1559FBlock: nil,
 		EIP3198FBlock: nil,
 		EIP3554FBlock: nil,
 
-		// Shanghai (partially), aka Spiral
-		EIP4399FBlock: nil,
-		EIP3651FBlock: big.NewInt(0), // Warm COINBASE
-		EIP3855FBlock: big.NewInt(0), // PUSH0
+		// Shanghai == Spiral
+		EIP4399FBlock: nil,           // Supplant DIFFICULTY with PREVRANDAO. ETC does not spec 4399.
+		EIP3651FBlock: big.NewInt(0), // Warm COINBASE (gas reprice)
+		EIP3855FBlock: big.NewInt(0), // PUSH0 instruction
 		EIP3860FBlock: big.NewInt(0), // Limit and meter initcode
-		EIP4895FBlock: nil,
-		EIP6049FBlock: big.NewInt(0), // Deprecate SELFDESTRUCT
+		EIP4895FBlock: nil,           // Beacon chain push withdrawals as operations
+		EIP6049FBlock: big.NewInt(0), // Deprecate SELFDESTRUCT (noop)
 
-		// Cancun (partially), aka ECIP-1121
+		// ECIP-1121
 		EIP1153FBlock: big.NewInt(0), // Transient storage (TSTORE/TLOAD)
 		EIP5656FBlock: big.NewInt(0), // MCOPY
 		EIP6780FBlock: big.NewInt(0), // SELFDESTRUCT only in same tx
+		EIP2537FBlock: big.NewInt(0), // BLS12-381 precompiles
+		EIP7883FBlock: big.NewInt(0), // MODEXP gas cost increase
+		EIP7825FBlock: big.NewInt(0), // Transaction gas limit cap
+		EIP7623FBlock: big.NewInt(0), // Increase calldata cost
+		EIP7934FBlock: big.NewInt(0), // RLP Execution Block Size Limit
+		EIP2935FBlock: big.NewInt(0), // Save historical block hashes in state
+		EIP7910FBlock: big.NewInt(0), // eth_config JSON-RPC method
+		EIP7702FBlock: big.NewInt(0), // Set EOA account code
+		EIP7951FBlock: big.NewInt(0), // secp256r1 precompile
 
 		// ETC specifics
 		DisposalBlock:      big.NewInt(0),

@@ -110,4 +110,8 @@ var (
 
 	// ErrBlobTxCreate is returned if a blob transaction has no explicit to field.
 	ErrBlobTxCreate = errors.New("blob transaction of type create")
+
+	// ErrGasLimitExceeded is returned if a transaction's gas limit exceeds the
+	// protocol-enforced maximum (EIP-7825: 2^24 = 16,777,216).
+	ErrGasLimitExceeded = errors.New("transaction gas limit exceeds protocol cap")
 )

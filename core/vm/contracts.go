@@ -17,6 +17,8 @@
 package vm
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
@@ -77,7 +79,10 @@ func PrecompiledContractsForConfig(config ctypes.ChainConfigurator, bn *big.Int,
 	mergeContracts(precompileds, basePrecompiledContracts)
 
 	if config.IsEnabled(config.GetEIP198Transition, bn) {
-		precompileds[common.BytesToAddress([]byte{5})] = &bigModExp{eip2565: config.IsEnabled(config.GetEIP2565Transition, bn)}
+		precompileds[common.BytesToAddress([]byte{5})] = &bigModExp{
+			eip2565: config.IsEnabled(config.GetEIP2565Transition, bn),
+			eip7883: config.IsEnabled(config.GetEIP7883Transition, bn),
+		}
 	}
 	if config.IsEnabled(config.GetEIP213Transition, bn) {
 		if config.IsEnabled(config.GetEIP1108Transition, bn) {
@@ -104,6 +109,9 @@ func PrecompiledContractsForConfig(config ctypes.ChainConfigurator, bn *big.Int,
 	}
 	if config.IsEnabledByTime(config.GetEIP4844TransitionTime, bt) || config.IsEnabled(config.GetEIP4844Transition, bn) {
 		precompileds[common.BytesToAddress([]byte{0x0a})] = &kzgPointEvaluation{}
+	}
+	if config.IsEnabled(config.GetEIP7951Transition, bn) {
+		precompileds[common.BytesToAddress([]byte{0x01, 0x00})] = &p256Verify{}
 	}
 
 	return precompileds
@@ -210,6 +218,7 @@ func (c *dataCopy) Run(in []byte) ([]byte, error) {
 // bigModExp implements a native big integer exponential modular operation.
 type bigModExp struct {
 	eip2565 bool
+	eip7883 bool
 }
 
 var (
@@ -312,9 +321,13 @@ func (c *bigModExp) RequiredGas(input []byte) uint64 {
 		if gas.BitLen() > 64 {
 			return math.MaxUint64
 		}
-		// 3. Minimum price of 200 gas
-		if gas.Uint64() < 200 {
-			return 200
+		// 3. Minimum price of 200 gas (or 1000 with EIP-7883)
+		minGas := uint64(200)
+		if c.eip7883 {
+			minGas = 1000
+		}
+		if gas.Uint64() < minGas {
+			return minGas
 		}
 		return gas.Uint64()
 	}
@@ -1079,4 +1092,43 @@ func kZGToVersionedHash(kzg kzg4844.Commitment) common.Hash {
 	h[0] = blobCommitmentVersionKZG
 
 	return h
+}
+
+// p256Verify implements EIP-7951: P-256 (secp256r1) ECDSA signature verification precompile.
+type p256Verify struct{}
+
+func (c *p256Verify) RequiredGas(input []byte) uint64 {
+	return 3450
+}
+
+func (c *p256Verify) Run(input []byte) ([]byte, error) {
+	// Input must be exactly 160 bytes: hash(32) + r(32) + s(32) + x(32) + y(32)
+	if len(input) != 160 {
+		return nil, nil
+	}
+
+	hash := input[0:32]
+	r := new(big.Int).SetBytes(input[32:64])
+	s := new(big.Int).SetBytes(input[64:96])
+	x := new(big.Int).SetBytes(input[96:128])
+	y := new(big.Int).SetBytes(input[128:160])
+
+	// Construct the public key
+	curve := elliptic.P256()
+	pubKey := &ecdsa.PublicKey{
+		Curve: curve,
+		X:     x,
+		Y:     y,
+	}
+
+	// Check the public key is on the curve
+	if !curve.IsOnCurve(x, y) {
+		return common.LeftPadBytes([]byte{0}, 32), nil
+	}
+
+	// Verify the signature
+	if ecdsa.Verify(pubKey, hash, r, s) {
+		return common.LeftPadBytes([]byte{1}, 32), nil
+	}
+	return common.LeftPadBytes([]byte{0}, 32), nil
 }
