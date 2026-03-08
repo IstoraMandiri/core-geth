@@ -88,6 +88,11 @@ var (
 		// EIP4895FBlock: nil, // Beacon chain push withdrawals as operations
 		EIP6049FBlock: big.NewInt(9_957_000), // Deprecate SELFDESTRUCT (noop)
 
+		// Cancun (partially), aka ECIP-1121
+		EIP1153FBlock: big.NewInt(10_500_000), // Transient storage (TSTORE/TLOAD)
+		EIP5656FBlock: big.NewInt(10_500_000), // MCOPY instruction
+		EIP6780FBlock: big.NewInt(10_500_000), // SELFDESTRUCT only in same transaction
+
 		DisposalBlock:            big.NewInt(0),
 		ECIP1017FBlock:           big.NewInt(0),
 		ECIP1017EraRounds:        big.NewInt(2000000),

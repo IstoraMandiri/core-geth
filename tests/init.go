@@ -521,6 +521,71 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		TerminalTotalDifficulty: big.NewInt(0),
 		ShanghaiTime:            u64(15_000),
 	},
+	"ETC_ECIP1121": &coregeth.CoreGethChainConfig{
+		NetworkID:       1,
+		Ethash:          new(ctypes.EthashConfig),
+		ChainID:         big.NewInt(61),
+		EIP2FBlock:      big.NewInt(0),
+		EIP7FBlock:      big.NewInt(0),
+		EIP150Block:     big.NewInt(0),
+		EIP155Block:     big.NewInt(0),
+		EIP160FBlock:    big.NewInt(0),
+		EIP161FBlock:    big.NewInt(0),
+		EIP170FBlock:    big.NewInt(0),
+		EIP100FBlock:    big.NewInt(0),
+		EIP140FBlock:    big.NewInt(0),
+		EIP198FBlock:    big.NewInt(0),
+		EIP211FBlock:    big.NewInt(0),
+		EIP212FBlock:    big.NewInt(0),
+		EIP213FBlock:    big.NewInt(0),
+		EIP214FBlock:    big.NewInt(0),
+		EIP658FBlock:    big.NewInt(0),
+		EIP145FBlock:    big.NewInt(0),
+		EIP1014FBlock:   big.NewInt(0),
+		EIP1052FBlock:   big.NewInt(0),
+		EIP1283FBlock:   big.NewInt(0),
+		PetersburgBlock: big.NewInt(0),
+		// Istanbul eq, aka Phoenix
+		EIP152FBlock:  big.NewInt(0),
+		EIP1108FBlock: big.NewInt(0),
+		EIP1344FBlock: big.NewInt(0),
+		EIP1884FBlock: big.NewInt(0),
+		EIP2028FBlock: big.NewInt(0),
+		EIP2200FBlock: big.NewInt(0), // RePetersburg (=~ re-1283)
+
+		// Berlin eq, aka Magneto
+		EIP2565FBlock: big.NewInt(0),
+		EIP2929FBlock: big.NewInt(0),
+		EIP2718FBlock: big.NewInt(0),
+		EIP2930FBlock: big.NewInt(0),
+
+		// London (partially), aka Mystique
+		EIP3529FBlock: big.NewInt(0),
+		EIP3541FBlock: big.NewInt(0),
+		EIP1559FBlock: nil,
+		EIP3198FBlock: nil,
+		EIP3554FBlock: nil,
+
+		// Shanghai (partially), aka Spiral
+		EIP4399FBlock: nil,
+		EIP3651FBlock: big.NewInt(0), // Warm COINBASE
+		EIP3855FBlock: big.NewInt(0), // PUSH0
+		EIP3860FBlock: big.NewInt(0), // Limit and meter initcode
+		EIP4895FBlock: nil,
+		EIP6049FBlock: big.NewInt(0), // Deprecate SELFDESTRUCT
+
+		// Cancun (partially), aka ECIP-1121
+		EIP1153FBlock: big.NewInt(0), // Transient storage (TSTORE/TLOAD)
+		EIP5656FBlock: big.NewInt(0), // MCOPY
+		EIP6780FBlock: big.NewInt(0), // SELFDESTRUCT only in same tx
+
+		// ETC specifics
+		DisposalBlock:      big.NewInt(0),
+		ECIP1017FBlock:     big.NewInt(5000000),
+		ECIP1017EraRounds:  big.NewInt(5000000),
+		ECIP1010PauseBlock: nil,
+		ECIP1010Length:     nil,
+	},
 	"ETC_Spiral": &coregeth.CoreGethChainConfig{
 		NetworkID:       1,
 		Ethash:          new(ctypes.EthashConfig),

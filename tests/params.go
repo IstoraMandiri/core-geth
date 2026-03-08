@@ -53,6 +53,7 @@ var MapForkNameChainspecFileState = map[string]string{
 	"ETC_Agharta":          "etc_agharta_test.json",
 	"ETC_Phoenix":          "etc_phoenix_test.json",
 	"ETC_Magneto":          "etc_magneto_test.json",
+	"ETC_ECIP1121":         "etc_ecip1121_test.json",
 }
 
 // mapForkNameChainspecFileDifficulty is a dictionary pairing fork names with respective
