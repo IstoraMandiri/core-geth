@@ -349,7 +349,14 @@ func (evm *EVM) CallCode(caller ContractRef, addr common.Address, input []byte, 
 		// Initialise a new contract and set the code that is to be used by the EVM.
 		// The contract is a scoped environment for this execution context only.
 		contract := NewContract(caller, AccountRef(caller.Address()), value, gas)
-		contract.SetCallCode(&addrCopy, evm.StateDB.GetCodeHash(addrCopy), evm.StateDB.GetCode(addrCopy))
+		code := evm.StateDB.GetCode(addrCopy)
+		// EIP-7702: resolve delegation designator
+		if evm.chainConfig.IsEnabled(evm.chainConfig.GetEIP7702Transition, evm.Context.BlockNumber) {
+			if delegatedAddr, ok := HasDelegation(code); ok {
+				code = evm.StateDB.GetCode(delegatedAddr)
+			}
+		}
+		contract.SetCallCode(&addrCopy, evm.StateDB.GetCodeHash(addrCopy), code)
 		ret, err = run(evm, contract, input, false)
 		gas = contract.Gas
 	}
@@ -393,7 +400,14 @@ func (evm *EVM) DelegateCall(caller ContractRef, addr common.Address, input []by
 		addrCopy := addr
 		// Initialise a new contract and make initialise the delegate values
 		contract := NewContract(caller, AccountRef(caller.Address()), nil, gas).AsDelegate()
-		contract.SetCallCode(&addrCopy, evm.StateDB.GetCodeHash(addrCopy), evm.StateDB.GetCode(addrCopy))
+		code := evm.StateDB.GetCode(addrCopy)
+		// EIP-7702: resolve delegation designator
+		if evm.chainConfig.IsEnabled(evm.chainConfig.GetEIP7702Transition, evm.Context.BlockNumber) {
+			if delegatedAddr, ok := HasDelegation(code); ok {
+				code = evm.StateDB.GetCode(delegatedAddr)
+			}
+		}
+		contract.SetCallCode(&addrCopy, evm.StateDB.GetCodeHash(addrCopy), code)
 		ret, err = run(evm, contract, input, false)
 		gas = contract.Gas
 	}
@@ -446,7 +460,14 @@ func (evm *EVM) StaticCall(caller ContractRef, addr common.Address, input []byte
 		// Initialise a new contract and set the code that is to be used by the EVM.
 		// The contract is a scoped environment for this execution context only.
 		contract := NewContract(caller, AccountRef(addrCopy), new(uint256.Int), gas)
-		contract.SetCallCode(&addrCopy, evm.StateDB.GetCodeHash(addrCopy), evm.StateDB.GetCode(addrCopy))
+		code := evm.StateDB.GetCode(addrCopy)
+		// EIP-7702: resolve delegation designator
+		if evm.chainConfig.IsEnabled(evm.chainConfig.GetEIP7702Transition, evm.Context.BlockNumber) {
+			if delegatedAddr, ok := HasDelegation(code); ok {
+				code = evm.StateDB.GetCode(delegatedAddr)
+			}
+		}
+		contract.SetCallCode(&addrCopy, evm.StateDB.GetCodeHash(addrCopy), code)
 		// When an error was returned by the EVM or when setting the creation code
 		// above we revert to the snapshot and consume any gas remaining. Additionally
 		// when we're in Homestead this also counts for code storage gas errors.
